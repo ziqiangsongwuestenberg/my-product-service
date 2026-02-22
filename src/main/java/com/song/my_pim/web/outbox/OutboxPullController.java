@@ -32,7 +32,7 @@ public class OutboxPullController {
     }
 
     @PostMapping(value = "/nack", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public OutboxPullNackResponse ack(@RequestBody OutboxPullNackRequest request){
+    public OutboxPullNackResponse nack(@RequestBody OutboxPullNackRequest request){
         OutboxPullNackResponse response = outboxPullService.nack(request);
         return response;
     }

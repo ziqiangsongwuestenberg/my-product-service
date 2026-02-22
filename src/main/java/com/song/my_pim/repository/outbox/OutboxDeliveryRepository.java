@@ -15,11 +15,6 @@ import java.util.List;
 
 public interface  OutboxDeliveryRepository extends JpaRepository<OutboxDeliveryEntity, Long> {
 
-    long countByTarget_IdAndStatus( Long targetId, OutboxDeliveryStatus status);
-
-    List<OutboxDeliveryEntity> findTop100ByTarget_IdAndStatusOrderByIdAsc(Long targetId, OutboxDeliveryStatus status);
-
-
     @Query("""
         select d
         from OutboxDeliveryEntity d
