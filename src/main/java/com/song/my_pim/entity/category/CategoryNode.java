@@ -61,10 +61,5 @@ public class CategoryNode extends BaseEntity {
     @Column(name = "deleted", nullable = false)
     private Boolean deleted = false;
 
-    /* ====== optional helpers ====== */
 
-    @Transient
-    public boolean isRoot() {
-        return parentNode == null;
-    }
 }

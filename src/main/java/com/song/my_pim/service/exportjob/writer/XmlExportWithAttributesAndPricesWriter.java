@@ -63,7 +63,7 @@ public class XmlExportWithAttributesAndPricesWriter {
         writeAttributes(writer, article.getAttributes()); // id
 
         if (article.isArticle() && !article.getPrices().isEmpty()) {
-            writePrices(writer, new ArrayList<>(article.getPrices().values())); //  todo, if this is a empty list, will report error ?
+            writePrices(writer, new ArrayList<>(article.getPrices().values()));
         }
 
         writer.writeEndElement(); // article

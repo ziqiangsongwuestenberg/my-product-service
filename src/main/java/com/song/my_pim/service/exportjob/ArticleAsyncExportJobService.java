@@ -193,8 +193,9 @@ public class ArticleAsyncExportJobService implements XmlExportJob{
 
             try (OutputStream out = Files.newOutputStream(tmpFinal)) {
                 // Calling @Transactional exportToXml method within the same class bypasses Spring proxy (self-invocation).
-                ArticleAsyncExportJobService service = applicationContext.getBean(ArticleAsyncExportJobService.class);
-                service.exportToXml(client, request, out);
+//                ArticleAsyncExportJobService service = applicationContext.getBean(ArticleAsyncExportJobService.class);
+//                service.exportToXml(client, request, out);
+                exportToXml(client, request, out);
             }
 
             DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS");
