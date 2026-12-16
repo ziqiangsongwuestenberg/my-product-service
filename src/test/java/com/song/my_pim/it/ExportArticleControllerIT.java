@@ -89,7 +89,7 @@ class ExportArticleControllerIT extends AbstractPostgresIT {
         org.mockito.Mockito.when(exportToS3Service.uploadXmlFile(
                 org.mockito.ArgumentMatchers.any(java.nio.file.Path.class),
                 org.mockito.ArgumentMatchers.anyString()
-        )).thenReturn("s3://my-ipim-exports/exports/articles/client-12/async.xml");
+        )).thenReturn("s3://my-pim-exports/exports/articles/client-12/async.xml");
 
         mvc.perform(post("/api/exports/articlesAsync.xml/s3")
                         .contentType("application/json")
@@ -104,7 +104,7 @@ class ExportArticleControllerIT extends AbstractPostgresIT {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/json"))
                 .andExpect(jsonPath("$.s3Uri")
-                        .value("s3://my-ipim-exports/exports/articles/client-12/async.xml"));
+                        .value("s3://my-pim-exports/exports/articles/client-12/async.xml"));
 
         org.mockito.Mockito.verify(articleAsyncExportJobService).exportArticlesXmlToS3(
                 org.mockito.ArgumentMatchers.eq(12),

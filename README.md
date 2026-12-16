@@ -1,6 +1,6 @@
 # my-pim:
 
-[![CI](https://github.com/ziqiangsongwuestenberg/my-ipim/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ziqiangsongwuestenberg/my-ipim/actions/workflows/ci.yml)
+[CI workflow](.github/workflows/ci.yml)
 
 A personal Spring Boot + PostgreSQL (Docker) backend project inspired by Product Information Management (PIM) systems.
 
@@ -11,6 +11,63 @@ Supports scheduled and REST-triggered export jobs with chunk-based parallel asyn
 structured payload handling, XML generation, and S3 upload integration,
 and Micrometer-based metrics for monitoring job duration, success/failure rates, and running jobs,
 **and reliable asynchronous event delivery via the Outbox pattern, supporting both Webhook push and API-based pull modes.**
+
+### Run the Articles page locally
+
+Start Spring Boot on port 8081 with a local PostgreSQL database initialized by
+Flyway. From the `frontend` directory, run `npm ci` and `npm start`, then open
+`http://localhost:4200/articles`. The Angular development server proxies
+`/api/**` to `http://localhost:8081`.
+
+The page requests `GET /api/articles?client=12` by default, matching the seed
+data. The required `client` parameter scopes the query. The endpoint returns
+JSON rows ordered by ID with `id`, `articleNo`, `articleType`, `client`, and
+`deleted` fields. The list includes soft-deleted rows so both summary counts
+cover the full client list. Search, sorting, and pagination run in the browser.
+The query parameter provides filtering only. Public access requires tenant
+authorization.
+
+### Run the Job Management Dashboard locally
+
+Use the same Spring Boot and Angular development servers as the Articles page,
+then open `http://localhost:4200/jobs`. The dashboard uses client `12`, which
+the Flyway seed gives a job definition named `daily export`. History starts
+empty in a fresh database and displays committed scheduler runs as they become
+available. Use a development environment with existing history to inspect
+artifact metadata.
+
+| Endpoint | Query parameters | Response |
+| --- | --- | --- |
+| `GET /api/jobs` | Required `client` | Job definitions ordered by ID, including disabled jobs |
+| `GET /api/jobs/history` | Required `client`. Optional `jobId`, `status`, `page`, `size`, `sortBy`, `direction` | `content`, `page`, `size`, and `totalElements` for the same query scope |
+
+For example, request
+`GET /api/jobs/history?client=12&status=FAILED&page=0&size=10&sortBy=scheduledTime&direction=DESC`.
+History defaults to zero-based page `0`, size `10`, and descending scheduled
+time. Size ranges from 1 to 100. Sort by `scheduledTime`, `startedAt`, or
+`finishedAt` in `ASC` or `DESC` order. The run ID breaks time ties in the same
+direction. PostgreSQL places missing timestamps last in ascending order and
+first in descending order. Status values are `RUNNING`, `SUCCESS`, `FAILED`,
+and `SKIPPED`.
+
+An empty result returns HTTP 200 with an empty list or page. An unknown
+`jobId` or one outside the requested client returns HTTP 404. Missing required
+parameters and invalid paging, sort, or status values return HTTP 400. Each
+history row includes the run ID and UUID, job ID, status, timestamps, elapsed
+milliseconds when both timestamps exist, and optional artifact metadata.
+
+Use the **Job Definitions** tab to inspect job names, cron expressions, and
+next run times. In **Job History**, select a status, sort by a time column, and
+use the paginator when enough runs match. **Matching Runs** reports the server
+total for the selected status across all pages. **Refresh** reloads both views,
+resets history to the first page, and preserves its filter and sort. The
+dashboard uses the browser time zone for displayed dates. The scheduler
+commits history when its transaction ends, which limits live
+`RUNNING` visibility.
+
+Both endpoints use the client parameter for query scoping. Treat the dashboard
+as a local development feature until authenticated tenant authorization is in
+place.
 
 ### 1. Project Positioning
 * Senior Java Backend interview portfolio
@@ -237,7 +294,7 @@ the final S3 location of the exported file.)
   }
 * Response (JSON)  
   {
-  "s3Uri": "s3://my-ipim-exports/exports/articles/client-12/articles-2026-01-24T17:34:04.147871600.xml"
+  "s3Uri": "s3://my-pim-exports/exports/articles/client-12/articles-2026-01-24T17:34:04.147871600.xml"
   }  
   * s3Uri – Location of the generated XML export in the S3 bucket
 

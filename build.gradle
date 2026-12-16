@@ -115,7 +115,7 @@ tasks.named("bootRun") {
                 "-Dotel.instrumentation.executors.enabled=true"
     }
 
-    environment "OTEL_SERVICE_NAME", "my-ipim"
+    environment "OTEL_SERVICE_NAME", "my-pim"
     environment "OTEL_TRACES_EXPORTER", "otlp"
     environment "OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317"
     environment "OTEL_EXPORTER_OTLP_PROTOCOL", "grpc"

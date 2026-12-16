@@ -13,7 +13,7 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "myipim.outbox.push", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "mypim.outbox.push", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class OutboxPushScheduler {
 
     private final OutboxPushWorker outboxPushWorker;

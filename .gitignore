@@ -50,3 +50,7 @@ export/
 
 # payload
 /payload/
+
+# Local interview exercises
+/src/main/java/com/song/interview/
+/src/test/java/com/song/interview/

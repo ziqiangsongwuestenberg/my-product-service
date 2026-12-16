@@ -1,0 +1,158 @@
+<div class="page-header">
+  <h1>Jobs</h1>
+  <button mat-stroked-button type="button" (click)="refresh()">
+    <mat-icon>refresh</mat-icon>
+    Refresh
+  </button>
+</div>
+
+<div class="summary-cards">
+  <mat-card class="summary-card">
+    <mat-card-content>
+      <span class="summary-label">Job Definitions</span>
+      <div class="summary-value">{{ definitions().data?.length ?? '—' }}</div>
+    </mat-card-content>
+  </mat-card>
+  <mat-card class="summary-card">
+    <mat-card-content>
+      <span class="summary-label">Matching Runs</span>
+      <div class="summary-value">{{ history().data?.totalElements ?? '—' }}</div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<mat-card class="table-card">
+  <mat-tab-group>
+    <mat-tab label="Job Definitions">
+      <div class="tab-content">
+        <div class="table-container">
+          <table mat-table [dataSource]="definitionRows" matSort #definitionSort="matSort"
+                 aria-label="Job definitions">
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Job ID</th>
+              <td mat-cell *matCellDef="let job">{{ job.id }}</td>
+            </ng-container>
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Job Name</th>
+              <td mat-cell *matCellDef="let job">{{ job.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="jobType">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Job Type</th>
+              <td mat-cell *matCellDef="let job">{{ job.jobType }}</td>
+            </ng-container>
+            <ng-container matColumnDef="clientId">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Client</th>
+              <td mat-cell *matCellDef="let job">{{ job.clientId }}</td>
+            </ng-container>
+            <ng-container matColumnDef="enabled">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Enabled</th>
+              <td mat-cell *matCellDef="let job">{{ job.enabled ? 'Yes' : 'No' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="cron">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Cron Expression</th>
+              <td mat-cell *matCellDef="let job">{{ job.cron }}</td>
+            </ng-container>
+            <ng-container matColumnDef="nextRunAt">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Next Run</th>
+              <td mat-cell *matCellDef="let job">{{ job.nextRunAt | date:'medium' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="definitionColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: definitionColumns"></tr>
+            <tr *matNoDataRow>
+              <td class="empty-message" [attr.colspan]="definitionColumns.length">
+                @if (definitions().loading) {
+                  <span role="status">Loading job definitions…</span>
+                } @else if (definitions().failed) {
+                  <span role="alert">Could not load job definitions. Use Refresh to try again.</span>
+                } @else {
+                  No job definitions found.
+                }
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Job History">
+      <div class="tab-content">
+        <mat-form-field appearance="outline">
+          <mat-label>Run status</mat-label>
+          <mat-select [value]="query.status" (selectionChange)="filterHistory($event.value)">
+            <mat-option value="">All statuses</mat-option>
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ status }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <div class="table-container">
+          <table mat-table [dataSource]="history().data?.content ?? []" matSort
+                 [matSortActive]="query.sortBy" [matSortDirection]="query.direction === 'ASC' ? 'asc' : 'desc'"
+                 matSortDisableClear matSortStart="desc" (matSortChange)="sortHistory($event)"
+                 aria-label="Job history">
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>Run ID</th>
+              <td mat-cell *matCellDef="let run"><span [title]="run.runUid">{{ run.id }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="jobId">
+              <th mat-header-cell *matHeaderCellDef>Job ID</th>
+              <td mat-cell *matCellDef="let run">{{ run.jobId }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let run">
+                <span class="status"
+                      [class.success]="run.status === 'SUCCESS'"
+                      [class.running]="run.status === 'RUNNING'"
+                      [class.failed]="run.status === 'FAILED'">{{ run.status }}</span>
+              </td>
+            </ng-container>
+            @for (column of timeColumns; track column.field) {
+              <ng-container [matColumnDef]="column.field">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.label }}</th>
+                <td mat-cell *matCellDef="let run">{{ (run[column.field] | date:'medium') ?? '—' }}</td>
+              </ng-container>
+            }
+            <ng-container matColumnDef="durationMs">
+              <th mat-header-cell *matHeaderCellDef>Duration (ms)</th>
+              <td mat-cell *matCellDef="let run">{{ (run.durationMs | number) ?? '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="artifactUri">
+              <th mat-header-cell *matHeaderCellDef>Artifact URI</th>
+              <td mat-cell *matCellDef="let run"><span class="artifact-value">{{ run.artifactUri ?? '—' }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="sizeBytes">
+              <th mat-header-cell *matHeaderCellDef>Size (bytes)</th>
+              <td mat-cell *matCellDef="let run">{{ (run.sizeBytes | number) ?? '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="checksumSha256">
+              <th mat-header-cell *matHeaderCellDef>Checksum (SHA-256)</th>
+              <td mat-cell *matCellDef="let run"><span class="artifact-value">{{ run.checksumSha256 ?? '—' }}</span></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="historyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: historyColumns"></tr>
+            <tr *matNoDataRow>
+              <td class="empty-message" [attr.colspan]="historyColumns.length">
+                @if (history().loading) {
+                  <span role="status">Loading job runs…</span>
+                } @else if (history().failed) {
+                  <span role="alert">Could not load job runs. Use Refresh to try again.</span>
+                } @else {
+                  No job runs found.
+                }
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <mat-paginator [length]="history().data?.totalElements ?? 0"
+                       [pageIndex]="query.page" [pageSize]="query.size"
+                       [pageSizeOptions]="[5, 10, 25, 50]"
+                       [disabled]="history().loading" (page)="changeHistoryPage($event)"
+                       showFirstLastButtons aria-label="Select job history page">
+        </mat-paginator>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</mat-card>

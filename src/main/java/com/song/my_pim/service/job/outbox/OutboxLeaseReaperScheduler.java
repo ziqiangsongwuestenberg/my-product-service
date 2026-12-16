@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "myipim.outbox.lease.repare", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "mypim.outbox.lease.repare", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class OutboxLeaseReaperScheduler {
     private final OutboxLeaseReaperService outboxLeaseReaperService;
 

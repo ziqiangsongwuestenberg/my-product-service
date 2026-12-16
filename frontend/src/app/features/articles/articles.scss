@@ -1,0 +1,84 @@
+.page-header {
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 600;
+    color: #20354b;
+  }
+
+  p {
+    margin: 0;
+    color: #64748b;
+  }
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+}
+
+.summary-label {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.summary-value {
+  margin-top: 12px;
+  font-size: 32px;
+  font-weight: 600;
+  color: #20354b;
+}
+
+.table-card {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+}
+
+.search-field {
+  width: 100%;
+  max-width: 400px;
+  margin-top: 8px;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 600px;
+}
+
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-normal {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-deleted {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.empty-message {
+  padding: 32px;
+  text-align: center;
+  color: #64748b;
+}
